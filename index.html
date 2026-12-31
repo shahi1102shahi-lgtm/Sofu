@@ -1,0 +1,1624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Surprise for Sofu ❤️ | Happy New Year 2027</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-deep: #07091a;
+      --accent-pink: #ff6b9d;
+      --accent-gold: #ffd166;
+      --glass-bg: rgba(20, 14, 44, 0.74);
+      --glass-border: rgba(255, 200, 220, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #2a1444 0%, #120e2e 48%, #070716 100%);
+      color: #f8fafc;
+    }
+
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    /* All background canvases strictly non-interactive at z-index: 0 */
+    #starsCanvas,
+    #fireworksCanvas,
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none !important;
+      z-index: 0 !important;
+    }
+
+    /* Main stage wrapper sits safely above all canvases */
+    #appStages {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    /* Inactive stages are completely hidden so they never intercept touches */
+    .stage {
+      display: none !important;
+      width: 100%;
+      min-height: 100dvh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .stage.active {
+      display: flex !important;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto !important;
+      animation: stageFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Reliable tap handling across all buttons */
+    button, [role="button"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      pointer-events: auto;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        0 0 42px rgba(255, 107, 157, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Glowing Text */
+    .glow-pink {
+      text-shadow: 0 0 16px rgba(255, 107, 157, 0.72), 0 0 36px rgba(255, 107, 157, 0.42);
+    }
+
+    .glow-gold {
+      text-shadow: 0 0 18px rgba(255, 209, 102, 0.78), 0 0 40px rgba(255, 140, 66, 0.45);
+    }
+
+    /* Romantic Gradient Button */
+    .btn-romantic {
+      background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 45%, #ffd166 100%);
+      background-size: 200% 200%;
+      color: #180b26;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(255, 107, 157, 0.42), 0 0 18px rgba(255, 209, 102, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background-position 0.35s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-romantic:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 14px 34px rgba(255, 107, 157, 0.58), 0 0 26px rgba(255, 209, 102, 0.42);
+    }
+
+    .btn-romantic:active {
+      transform: scale(0.96);
+    }
+
+    /* Stage 1: Dodge Button */
+    #dodgeBtn {
+      position: relative;
+      left: auto;
+      top: auto;
+      z-index: 20;
+      pointer-events: auto;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.2s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    #dodgeBtn.is-dodging {
+      position: fixed;
+      margin: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .emoji-bounce {
+      animation: emojiPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes emojiPop {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.32) rotate(-10deg); }
+      75% { transform: scale(1.12) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* Stage 2: Riddle Options */
+    .quiz-option {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 182, 193, 0.28);
+      color: #f8fafc;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: rgba(255, 107, 157, 0.18);
+      border-color: rgba(255, 182, 193, 0.72);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 107, 157, 0.22);
+    }
+
+    .quiz-option:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.8);
+      color: #fecaca;
+    }
+
+    .quiz-option.correct {
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.48) 0%, rgba(255, 209, 102, 0.48) 100%);
+      border-color: #ffd166;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.45);
+    }
+
+    .quiz-shake {
+      animation: quizShake 0.4s ease;
+    }
+
+    @keyframes quizShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Stage 3: Big 2027 Number & Burn Effect */
+    .year-2027 {
+      font-size: clamp(4.5rem, 20vw, 8.75rem);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #fff5d6 0%, #ffd166 45%, #ff6b9d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 26px rgba(255, 184, 77, 0.55));
+      cursor: pointer;
+    }
+
+    .year-burning {
+      animation: burnDissolve 0.85s forwards ease-in;
+    }
+
+    @keyframes burnDissolve {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 30px #ff9f1c) brightness(1.2);
+      }
+      45% {
+        opacity: 0.9;
+        transform: scale(1.08) skewX(2deg);
+        filter: drop-shadow(0 0 60px #ff4d00) brightness(1.9) blur(1px);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.24) translateY(-32px);
+        filter: blur(16px);
+      }
+    }
+
+    /* Stage 4: Firecracker */
+    .firecracker-btn {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: floatSoft 2.5s ease-in-out infinite;
+    }
+
+    .firecracker-btn:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 24px rgba(255, 107, 157, 0.75));
+    }
+
+    .firecracker-btn.ignited {
+      animation: shakeCracker 0.14s infinite;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes shakeCracker {
+      0% { transform: translate(-2px, 1px) rotate(-3deg); }
+      50% { transform: translate(2px, -1px) rotate(3deg); }
+      100% { transform: translate(-2px, -1px) rotate(-2deg); }
+    }
+
+    .fuse-spark {
+      transform-origin: center;
+      animation: sparkPulse 0.38s infinite alternate;
+    }
+
+    @keyframes sparkPulse {
+      from { transform: scale(0.85); opacity: 0.75; }
+      to { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Stage 5: Luxurious Slide-to-Open Track */
+    .slider-track {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 68px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 182, 193, 0.45);
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.48), 0 0 28px rgba(255, 107, 157, 0.24);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slider-track::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.16) 45%,
+        rgba(255, 209, 102, 0.24) 50%,
+        rgba(255, 255, 255, 0.16) 55%,
+        transparent 75%
+      );
+      transform: translateX(-100%);
+      animation: trackShimmer 2.8s infinite linear;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes trackShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .slider-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 107, 157, 0.58) 0%, rgba(255, 143, 171, 0.74) 55%, rgba(255, 209, 102, 0.88) 100%);
+      box-shadow: 0 0 22px rgba(255, 107, 157, 0.55);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slider-label {
+      position: relative;
+      z-index: 2;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: rgba(255, 244, 248, 0.96);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .slider-thumb {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 45%, #ffd166 100%);
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 24px rgba(255, 107, 157, 0.9), 0 4px 14px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      cursor: grab;
+      z-index: 4;
+      touch-action: none;
+      will-change: transform;
+    }
+
+    .slider-thumb:active {
+      cursor: grabbing;
+    }
+
+    /* Countdown boxes */
+    .timer-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1rem;
+      min-width: 62px;
+      padding: 0.6rem 0.45rem;
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 2.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 107, 157, 0.35); }
+      50% { box-shadow: 0 0 34px rgba(255, 209, 102, 0.7); }
+    }
+
+    /* Stage 6: Scrollable message card */
+    .message-scroll {
+      max-height: 72dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .message-paragraph {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: paraFadeIn 0.8s ease forwards;
+    }
+
+    @keyframes paraFadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Floating Romantic Music Player ("Najeek" — Bartika Eam Rai) */
+    #musicPlayerWrap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    #musicToggleBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(20, 14, 44, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 182, 193, 0.35);
+      color: #fff5f8;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 18px rgba(255, 107, 157, 0.22);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    #musicToggleBtn:hover {
+      border-color: rgba(255, 209, 102, 0.65);
+      box-shadow: 0 10px 28px rgba(255, 107, 157, 0.38);
+    }
+
+    #musicToggleBtn:active {
+      transform: scale(0.96);
+    }
+
+    #musicToggleBtn.is-playing {
+      border-color: rgba(255, 107, 157, 0.75);
+      animation: musicGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes musicGlow {
+      0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 14px rgba(255, 107, 157, 0.38); }
+      50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 26px rgba(255, 209, 102, 0.68); }
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffd166, #ff6b9d);
+      transition: height 0.2s ease;
+    }
+
+    #musicToggleBtn.is-playing .eq-bar:nth-child(1) {
+      animation: eqBounce 0.75s infinite ease-in-out alternate;
+    }
+    #musicToggleBtn.is-playing .eq-bar:nth-child(2) {
+      animation: eqBounce 0.55s 0.15s infinite ease-in-out alternate;
+    }
+    #musicToggleBtn.is-playing .eq-bar:nth-child(3) {
+      animation: eqBounce 0.68s 0.3s infinite ease-in-out alternate;
+    }
+
+    @keyframes eqBounce {
+      0% { height: 3px; }
+      100% { height: 12px; }
+    }
+
+    #ytFallbackPill {
+      font-size: 0.7rem;
+      color: rgba(255, 232, 240, 0.92);
+      background: rgba(20, 14, 44, 0.82);
+      border: 1px solid rgba(255, 182, 193, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      pointer-events: auto;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    #ytFallbackPill:hover {
+      background: rgba(255, 107, 157, 0.25);
+      border-color: rgba(255, 209, 102, 0.55);
+    }
+
+    #ytModalPanel {
+      display: none;
+      width: min(300px, calc(100vw - 32px));
+      background: rgba(16, 11, 36, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 182, 193, 0.35);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    #ytModalPanel.open {
+      display: block;
+      animation: stageFadeIn 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Non-interactive Background Canvases -->
+  <canvas id="starsCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+  <canvas id="particlesCanvas"></canvas>
+
+  <!-- Floating Music Player ("Najeek" — Bartika Eam Rai) -->
+  <div id="musicPlayerWrap">
+    <button id="musicToggleBtn" type="button" aria-label="Toggle Najeek by Bartika Eam Rai">
+      <span class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </span>
+      <span id="musicLabel">🎵 Najeek — Bartika</span>
+      <span id="musicStateIcon" class="text-[11px] opacity-90">▶</span>
+    </button>
+
+    <button id="ytFallbackPill" type="button">
+      Play via YouTube ↗
+    </button>
+
+    <div id="ytModalPanel" aria-label="YouTube music fallback player">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-pink-200">Najeek — Bartika Eam Rai</span>
+        <button id="closeYtBtn" type="button" class="text-xs text-slate-300 hover:text-white bg-transparent border-0 cursor-pointer px-1">✕</button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-black/50 aspect-video mb-2">
+        <iframe
+          id="ytIframe"
+          class="w-full h-full border-0"
+          src=""
+          title="Najeek by Bartika Eam Rai"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <a
+        href="https://www.youtube.com/results?search_query=Najeek+Bartika+Eam+Rai"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="block text-center text-[11px] text-amber-200 hover:text-amber-100 underline"
+      >
+        Open "Najeek" directly on YouTube 🎵
+      </a>
+    </div>
+  </div>
+
+  <!-- Local MP3 Audio (drop najeek.mp3 into your GitHub Pages folder for ad-free playback) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="najeek.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Main Stage Container -->
+  <main id="appStages">
+
+    <!-- ==================== STAGE 1: Playful Home Page ==================== -->
+    <section id="stage1" class="stage active">
+      <div class="glass-card rounded-3xl p-6 sm:p-9 max-w-md w-full text-center">
+        <div id="teaseEmoji" class="text-6xl sm:text-7xl mb-3 select-none inline-block">😊</div>
+
+        <h1 class="font-script text-4xl sm:text-5xl text-pink-200 glow-pink leading-tight mb-2">
+          Here is a surprise, Sofu, only for you ❤️
+        </h1>
+
+        <p id="teaseCaption" class="text-sm sm:text-base text-amber-200/95 min-h-[26px] mb-5 font-medium">
+          Tap the button below to unlock it ✨
+        </p>
+
+        <div class="min-h-[64px] flex items-center justify-center mb-4">
+          <button id="dodgeBtn" type="button" class="btn-romantic px-7 py-3 rounded-full text-base sm:text-lg tracking-wide">
+            Show Me ✨
+          </button>
+        </div>
+
+        <p id="dodgeCounter" class="text-xs text-slate-300/80">
+          Ready? 😉
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: 6 Riddles Gate ==================== -->
+    <section id="stage2" class="stage">
+      <div id="quizCard" class="glass-card rounded-3xl p-6 sm:p-9 max-w-md w-full text-center">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="riddleBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-pink-500/20 text-pink-200 border border-pink-300/30">
+            Riddle 1 of 6
+          </span>
+          <div id="riddleProgress" class="flex items-center gap-1.5" aria-label="Riddle progress"></div>
+        </div>
+
+        <div id="quizEmoji" class="text-5xl sm:text-6xl mb-2 select-none inline-block">🔓</div>
+
+        <h2 class="font-script text-3xl sm:text-4xl text-pink-200 glow-pink mb-2">
+          Solve all 6 riddles to unlock 2027 💖
+        </h2>
+
+        <p id="quizQuestion" class="text-base sm:text-lg text-amber-100 font-medium my-4 leading-snug min-h-[60px] flex items-center justify-center"></p>
+
+        <div id="quizOptions" class="grid grid-cols-1 gap-3 mt-3 mb-4"></div>
+
+        <p id="quizFeedback" class="text-sm sm:text-base min-h-[26px] font-medium text-pink-200/95 mb-3"></p>
+
+        <div class="flex flex-col items-center gap-2">
+          <button id="hintBtn" type="button" class="text-xs text-amber-200/85 hover:text-amber-100 underline bg-transparent border-0 cursor-pointer">
+            Hint 💡
+          </button>
+          <p id="hintText" class="hidden text-xs text-amber-100/90 bg-amber-500/10 border border-amber-300/25 rounded-xl px-3 py-2 w-full"></p>
+        </div>
+
+        <button id="quizNextBtn" type="button" class="hidden mt-4 btn-romantic px-7 py-3 rounded-full text-base sm:text-lg pulse-glow">
+          Unlock 2027 ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: Big 2027 Burn + Timer ==================== -->
+    <section id="stage3" class="stage">
+      <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center">
+        <span class="inline-block px-4 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-pink-500/20 text-pink-200 border border-pink-300/30 mb-4">
+          New Year Countdown
+        </span>
+
+        <div id="big2027" class="year-2027 select-none my-2" role="button" tabindex="0" aria-label="Burn 2027">2027</div>
+
+        <div class="my-6">
+          <div id="s3TimerGrid" class="flex items-center justify-center gap-2 sm:gap-3">
+            <div class="timer-box">
+              <div class="cd-days text-xl sm:text-2xl font-bold text-amber-200">00</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">Days</div>
+            </div>
+            <div class="timer-box">
+              <div class="cd-hours text-xl sm:text-2xl font-bold text-amber-200">00</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">Hrs</div>
+            </div>
+            <div class="timer-box">
+              <div class="cd-mins text-xl sm:text-2xl font-bold text-amber-200">00</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">Min</div>
+            </div>
+            <div class="timer-box">
+              <div class="cd-secs text-xl sm:text-2xl font-bold text-pink-300">00</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-300">Sec</div>
+            </div>
+          </div>
+          <div id="s3Celebration" class="hidden mt-4 inline-block px-4 py-1.5 rounded-full bg-gradient-to-r from-pink-500/30 to-amber-400/30 border border-amber-200/50 text-amber-100 font-semibold text-sm">
+            IT'S 2027! ✨
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-200/85 mb-6">
+          Tap 2027 or the button below to burn it away...
+        </p>
+
+        <button id="burnBtn" type="button" class="btn-romantic px-7 py-3.5 rounded-full text-base sm:text-lg pulse-glow">
+          Burn / Remove 2027 🔥
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: Firecracker + Timer ==================== -->
+    <section id="stage4" class="stage">
+      <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center">
+        <span class="inline-block px-4 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-amber-500/20 text-amber-200 border border-amber-300/30 mb-3">
+          Light Up the Sky
+        </span>
+
+        <h2 class="font-script text-4xl sm:text-5xl text-amber-200 glow-gold mb-2">
+          Tap the firecracker to light it! 🧨
+        </h2>
+
+        <div class="my-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/15 text-sm text-amber-200">
+          <span>⏳ Spark Timer:</span>
+          <span id="crackerTimer" class="font-bold text-pink-300">00:05</span>
+        </div>
+
+        <!-- Clickable SVG Firecracker -->
+        <div class="my-3 flex justify-center">
+          <button id="firecrackerBtn" type="button" class="firecracker-btn bg-transparent border-0 p-2 focus:outline-none" aria-label="Light the firecracker">
+            <svg width="130" height="160" viewBox="0 0 130 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M65 44 C65 24, 92 24, 96 14" stroke="#ffd166" stroke-width="4" stroke-linecap="round" />
+              <g class="fuse-spark" transform="translate(96,14)">
+                <circle cx="0" cy="0" r="8" fill="#ff9f1c" opacity="0.7" />
+                <circle cx="0" cy="0" r="4" fill="#fff7d6" />
+                <path d="M0 -13 L2 -4 L11 -6 L4 0 L10 9 L1 4 L-4 12 L-3 3 L-12 2 L-4 -3 L-8 -11 L0 -4 Z" fill="#ffd166" />
+              </g>
+              <ellipse cx="65" cy="48" rx="28" ry="8" fill="#ffd166" />
+              <rect x="37" y="48" width="56" height="86" fill="url(#crackerGrad)" rx="4" />
+              <rect x="37" y="64" width="56" height="7" fill="#ffd166" opacity="0.95" />
+              <rect x="37" y="108" width="56" height="7" fill="#ffd166" opacity="0.95" />
+              <text x="65" y="96" text-anchor="middle" fill="#fff8e7" font-family="Poppins, sans-serif" font-weight="800" font-size="16" letter-spacing="1">2027</text>
+              <ellipse cx="65" cy="134" rx="28" ry="9" fill="#b3123c" />
+              <defs>
+                <linearGradient id="crackerGrad" x1="37" y1="48" x2="93" y2="134" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ff4d79" />
+                  <stop offset="0.5" stop-color="#e01e5a" />
+                  <stop offset="1" stop-color="#9b1239" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </button>
+        </div>
+
+        <p id="crackerStatus" class="text-sm text-pink-200/90 mb-5">
+          Ready for the New Year burst? ✨
+        </p>
+
+        <button id="lightCrackerTextBtn" type="button" class="btn-romantic px-7 py-3 rounded-full text-base pulse-glow">
+          Light Firecracker 🧨
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: Smooth Slide to Open ==================== -->
+    <section id="stage5" class="stage">
+      <div class="glass-card rounded-3xl p-8 sm:p-10 max-w-md w-full text-center">
+        <div class="text-5xl mb-4 animate-bounce">💌</div>
+
+        <h2 class="font-script text-4xl sm:text-5xl text-pink-200 glow-pink mb-3">
+          One last step, Sofu...
+        </h2>
+
+        <p class="text-sm sm:text-base text-slate-200/85 mb-8">
+          Slide the heart across to open your 2027 New Year wish ❤️
+        </p>
+
+        <div class="flex justify-center">
+          <div class="slider-track" id="sliderTrack">
+            <div class="slider-fill" id="sliderFill"></div>
+            <span class="slider-label" id="sliderLabel">Slide to Open ❤️ →</span>
+            <div class="slider-thumb" id="sliderThumb" role="slider" aria-label="Slide to open New Year wish" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <span id="sliderThumbIcon">❤️</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="sliderFallbackBtn" type="button" class="mt-6 text-xs text-pink-200/80 underline hover:text-pink-100 cursor-pointer bg-transparent border-0">
+          Tap to Open ❤️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: Final Fireworks & Message ==================== -->
+    <section id="stage6" class="stage py-8">
+      <div class="w-full max-w-2xl mx-auto text-center">
+        <div class="mb-3">
+          <div class="year-2027 text-6xl sm:text-7xl font-extrabold inline-block cursor-default">2027</div>
+          <div class="text-pink-200 text-xs sm:text-sm tracking-widest uppercase mt-1 opacity-90">
+            For Sofu • With All My Heart
+          </div>
+        </div>
+
+        <div class="glass-card message-scroll rounded-3xl p-6 sm:p-10 text-left shadow-2xl border border-pink-200/20">
+          <h2 class="font-script text-4xl sm:text-5xl text-center text-pink-200 glow-pink mb-6">
+            Happy New Yearrr 2027 ❤️✨
+          </h2>
+
+          <div class="space-y-4 text-slate-100/95 text-[15px] sm:text-base leading-relaxed font-light">
+            <p class="message-paragraph" style="animation-delay: 0.1s">
+              Happy New Yearrr ❤️✨
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 0.25s">
+              I just want to start this new year by wishing you nothing but happiness and peace because you genuinely deserve all the beautiful things in this world I hope this year brings you countless reasons to smile and gives you the strength to overcome every difficult moment you might face I hope all your dreams slowly turn into reality and everything you have been silently wishing for finally comes your way
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 0.4s">
+              I know life is not always easy and sometimes things don't go the way we expect but I hope this year treats you gently and gives you more reasons to be happy than sad Whenever you feel tired or lost I hope you remember how strong and special you are and never doubt your own worth
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 0.55s">
+              And honestly I feel lucky to have met you and to have you as a part of my life I don't know what this new year has planned for us but I genuinely hope it brings us more beautiful memories more laughter more random conversations and countless moments that we will remember for a long time I hope we get to understand each other even better and become closer with every passing day
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 0.7s">
+              I also want you to know that I will always wish the best for you and I hope you never feel like you have to hide your emotions or pretend to be okay around me You can be yourself with me whether you are happy angry moody silent or just having one of those difficult days I hope this year gives you the kind of happiness that stays even after the moment has passed
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 0.85s">
+              Thank you for being someone who makes my days a little more special without even trying I may not always know the perfect words to express everything but I genuinely want to see you happy and smiling I hope I get to be one of the reasons behind those smiles this year
+            </p>
+
+            <p class="message-paragraph" style="animation-delay: 1s">
+              May this year bring you beautiful surprises endless blessings good health success and all the love your heart deserves Never stop believing in yourself and never forget that you are worth so much more than you realise
+            </p>
+
+            <p class="message-paragraph font-medium text-pink-100 text-center pt-3 text-base sm:text-lg" style="animation-delay: 1.15s">
+              Once again Happy New Yearrr ❤️ I hope 2027 becomes one of the most beautiful chapters of your life and hopefully a beautiful chapter for us too 🥹❤️
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-3">
+            <button id="moreFireworksBtn" type="button" class="btn-romantic px-6 py-2.5 rounded-full text-sm sm:text-base">
+              Launch More Fireworks 🎆
+            </button>
+            <button id="replayBtn" type="button" class="px-6 py-2.5 rounded-full text-sm sm:text-base bg-white/10 hover:bg-white/20 text-white border border-white/20 transition cursor-pointer">
+              Replay Surprise ↺
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================
+      // 1. BACKGROUND CANVASES (STARS, FIREWORKS, EMBER/HEARTS)
+      // =========================================================
+      const starsCanvas = document.getElementById('starsCanvas');
+      const starsCtx = starsCanvas.getContext('2d');
+      const fireworksCanvas = document.getElementById('fireworksCanvas');
+      const fwCtx = fireworksCanvas.getContext('2d');
+      const particlesCanvas = document.getElementById('particlesCanvas');
+      const ptCtx = particlesCanvas.getContext('2d');
+
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      let stars = [];
+      let fireworks = [];
+      let fxParticles = [];
+      let autoFireworks = false;
+
+      function initStars() {
+        stars = [];
+        const count = Math.min(130, Math.floor((cw * ch) / 9000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            r: Math.random() * 1.6 + 0.4,
+            alpha: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.025 + 0.008
+          });
+        }
+      }
+
+      function resizeCanvases() {
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        [starsCanvas, fireworksCanvas, particlesCanvas].forEach((c) => {
+          c.width = cw;
+          c.height = ch;
+        });
+        initStars();
+      }
+
+      function drawStars() {
+        starsCtx.clearRect(0, 0, cw, ch);
+        for (const s of stars) {
+          s.alpha += s.speed;
+          const opacity = 0.25 + 0.75 * Math.abs(Math.sin(s.alpha));
+          starsCtx.beginPath();
+          starsCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          starsCtx.fillStyle = `rgba(255, 244, 248, ${opacity})`;
+          starsCtx.fill();
+        }
+        requestAnimationFrame(drawStars);
+      }
+
+      function launchFirework(x, y) {
+        const tx = typeof x === 'number' ? x : Math.random() * cw * 0.8 + cw * 0.1;
+        const ty = typeof y === 'number' ? y : Math.random() * ch * 0.45 + ch * 0.12;
+        const colors = ['#ff6b9d', '#ffd166', '#ff9f1c', '#a855f7', '#fff0f6', '#72efdd'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = Math.random() * 4.5 + 1.8;
+          fireworks.push({
+            x: tx,
+            y: ty,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.016 + 0.012,
+            color,
+            r: Math.random() * 2.2 + 1.2
+          });
+        }
+      }
+
+      function drawFireworks() {
+        fwCtx.clearRect(0, 0, cw, ch);
+        if (autoFireworks && Math.random() < 0.045) {
+          launchFirework();
+        }
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const p = fireworks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            fireworks.splice(i, 1);
+            continue;
+          }
+          fwCtx.globalAlpha = p.alpha;
+          fwCtx.beginPath();
+          fwCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fwCtx.fillStyle = p.color;
+          fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+        requestAnimationFrame(drawFireworks);
+      }
+
+      function spawnHearts(count = 16, originX = cw / 2, originY = ch / 2) {
+        const emojis = ['❤️', '💖', '✨', '💕', '🥰'];
+        for (let i = 0; i < count; i++) {
+          fxParticles.push({
+            type: 'emoji',
+            text: emojis[Math.floor(Math.random() * emojis.length)],
+            x: originX,
+            y: originY,
+            vx: (Math.random() - 0.5) * 6.5,
+            vy: -(Math.random() * 5 + 2),
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.012,
+            size: Math.random() * 14 + 14
+          });
+        }
+      }
+
+      function spawnEmbers(count = 36, originX = cw / 2, originY = ch / 2) {
+        const colors = ['#ff4d00', '#ff9f1c', '#ffd166', '#ff6b9d'];
+        for (let i = 0; i < count; i++) {
+          fxParticles.push({
+            type: 'ember',
+            x: originX + (Math.random() - 0.5) * 180,
+            y: originY + (Math.random() - 0.5) * 60,
+            vx: (Math.random() - 0.5) * 5,
+            vy: -(Math.random() * 6 + 2),
+            alpha: 1,
+            decay: Math.random() * 0.018 + 0.012,
+            r: Math.random() * 4 + 2,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function drawFxParticles() {
+        ptCtx.clearRect(0, 0, cw, ch);
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            fxParticles.splice(i, 1);
+            continue;
+          }
+          ptCtx.globalAlpha = p.alpha;
+          if (p.type === 'emoji') {
+            ptCtx.font = `${p.size}px serif`;
+            ptCtx.textAlign = 'center';
+            ptCtx.fillText(p.text, p.x, p.y);
+          } else {
+            ptCtx.beginPath();
+            ptCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ptCtx.fillStyle = p.color;
+            ptCtx.fill();
+          }
+        }
+        ptCtx.globalAlpha = 1;
+        requestAnimationFrame(drawFxParticles);
+      }
+
+      // =========================================================
+      // 2. STAGE SWITCHER (Clean display: none / display: flex)
+      // =========================================================
+      const totalStages = 6;
+
+      function goToStage(stageNum) {
+        for (let i = 1; i <= totalStages; i++) {
+          const el = document.getElementById(`stage${i}`);
+          if (el) {
+            el.classList.toggle('active', i === stageNum);
+          }
+        }
+        if (stageNum === 4) {
+          startCrackerTimer();
+        }
+        if (stageNum === 6) {
+          autoFireworks = true;
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => launchFirework(), i * 260);
+          }
+        } else {
+          autoFireworks = false;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================
+      // 3. LIVE COUNTDOWN TIMER TO 2027
+      // =========================================================
+      const target2027 = new Date('2027-01-01T00:00:00').getTime();
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = target2027 - now;
+        const grid = document.getElementById('s3TimerGrid');
+        const celeb = document.getElementById('s3Celebration');
+
+        if (diff <= 0) {
+          if (grid) grid.classList.add('hidden');
+          if (celeb) celeb.classList.remove('hidden');
+          return;
+        }
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        document.querySelectorAll('.cd-days').forEach((el) => (el.textContent = String(d).padStart(2, '0')));
+        document.querySelectorAll('.cd-hours').forEach((el) => (el.textContent = String(h).padStart(2, '0')));
+        document.querySelectorAll('.cd-mins').forEach((el) => (el.textContent = String(m).padStart(2, '0')));
+        document.querySelectorAll('.cd-secs').forEach((el) => (el.textContent = String(s).padStart(2, '0')));
+      }
+
+      setInterval(updateCountdown, 1000);
+      updateCountdown();
+
+      // =========================================================
+      // 4. STAGE 1: PLAYFUL 8-DODGE BUTTON (Single clean click)
+      // =========================================================
+      const bgMusic = document.getElementById('bg-music');
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicStateIcon = document.getElementById('musicStateIcon');
+      const ytFallbackPill = document.getElementById('ytFallbackPill');
+      const ytModalPanel = document.getElementById('ytModalPanel');
+      const ytIframe = document.getElementById('ytIframe');
+      const closeYtBtn = document.getElementById('closeYtBtn');
+
+      let musicAutoTried = false;
+
+      function updateMusicUI(isPlaying) {
+        musicToggleBtn.classList.toggle('is-playing', isPlaying);
+        musicStateIcon.textContent = isPlaying ? '❚❚' : '▶';
+      }
+
+      function tryAutoStartMusic() {
+        if (musicAutoTried || !bgMusic) return;
+        musicAutoTried = true;
+        bgMusic.volume = 0.65;
+        bgMusic.play()
+          .then(() => {
+            updateMusicUI(true);
+          })
+          .catch(() => {
+            // Silently ignore if najeek.mp3 isn't uploaded yet or autoplay is blocked
+            updateMusicUI(false);
+          });
+      }
+
+      musicToggleBtn.addEventListener('click', () => {
+        if (!bgMusic) return;
+        if (bgMusic.paused) {
+          bgMusic.volume = 0.65;
+          bgMusic.play()
+            .then(() => {
+              updateMusicUI(true);
+            })
+            .catch(() => {
+              updateMusicUI(false);
+              // Open YouTube fallback panel smoothly if local MP3 isn't available
+              openYtFallback();
+            });
+        } else {
+          bgMusic.pause();
+          updateMusicUI(false);
+        }
+      });
+
+      function openYtFallback() {
+        if (!ytIframe.src) {
+          ytIframe.src = 'https://www.youtube.com/embed?listType=search&list=Najeek+Bartika+Eam+Rai&autoplay=1';
+        }
+        ytModalPanel.classList.add('open');
+      }
+
+      ytFallbackPill.addEventListener('click', () => {
+        if (ytModalPanel.classList.contains('open')) {
+          ytModalPanel.classList.remove('open');
+        } else {
+          openYtFallback();
+        }
+      });
+
+      closeYtBtn.addEventListener('click', () => {
+        ytModalPanel.classList.remove('open');
+        ytIframe.src = '';
+      });
+
+      bgMusic.addEventListener('play', () => updateMusicUI(true));
+      bgMusic.addEventListener('pause', () => updateMusicUI(false));
+
+      const dodgeBtn = document.getElementById('dodgeBtn');
+      const teaseEmoji = document.getElementById('teaseEmoji');
+      const teaseCaption = document.getElementById('teaseCaption');
+      const dodgeCounter = document.getElementById('dodgeCounter');
+
+      const dodgeStates = [
+        { emoji: '😂', text: 'Too slow Sofu! 😂' },
+        { emoji: '😜', text: 'Over here! 😜' },
+        { emoji: '😆', text: 'Almost got it! 😆' },
+        { emoji: '🤭', text: 'Nope, try again! 🤭' },
+        { emoji: '🙈', text: 'Catch me if you can! 🙈' },
+        { emoji: '😏', text: 'Still trying? Haha! 😏' },
+        { emoji: '🤪', text: 'One more jump! 🤪' },
+        { emoji: '🥰', text: 'Okay fine, click me! ❤️' }
+      ];
+
+      let dodges = 0;
+
+      function popEmoji(char) {
+        teaseEmoji.classList.remove('emoji-bounce');
+        void teaseEmoji.offsetWidth;
+        teaseEmoji.textContent = char;
+        teaseEmoji.classList.add('emoji-bounce');
+      }
+
+      function moveDodgeButtonSafely(prevX, prevY) {
+        dodgeBtn.classList.add('is-dodging');
+
+        const btnW = dodgeBtn.offsetWidth || 160;
+        const btnH = dodgeBtn.offsetHeight || 52;
+        const minX = 24;
+        const maxX = Math.max(minX, window.innerWidth - btnW - 24);
+        const minY = 120;
+        const maxY = Math.max(minY, window.innerHeight - btnH - 40);
+
+        let bestX = minX;
+        let bestY = minY;
+        let bestDist = -1;
+
+        for (let i = 0; i < 25; i++) {
+          const cx = minX + Math.random() * (maxX - minX);
+          const cy = minY + Math.random() * (maxY - minY);
+          const dist = Math.hypot(cx - prevX, cy - prevY);
+          if (dist > bestDist) {
+            bestDist = dist;
+            bestX = cx;
+            bestY = cy;
+          }
+          if (dist >= 160) break;
+        }
+
+        dodgeBtn.style.left = `${bestX}px`;
+        dodgeBtn.style.top = `${bestY}px`;
+        dodgeBtn.style.transform = `rotate(${(Math.random() - 0.5) * 10}deg)`;
+      }
+
+      function resetDodgeButton() {
+        dodgeBtn.classList.remove('is-dodging');
+        dodgeBtn.style.left = 'auto';
+        dodgeBtn.style.top = 'auto';
+        dodgeBtn.style.transform = 'none';
+      }
+
+      dodgeBtn.addEventListener('click', (e) => {
+        tryAutoStartMusic();
+
+        if (dodges >= 8) {
+          goToStage(2);
+          return;
+        }
+
+        const state = dodgeStates[dodges];
+        popEmoji(state.emoji);
+        teaseCaption.textContent = state.text;
+        dodges++;
+
+        if (dodges < 8) {
+          dodgeCounter.textContent = `Dodge ${dodges} of 8 — Keep trying! 😉`;
+          const rect = dodgeBtn.getBoundingClientRect();
+          const ox = e.clientX || rect.left;
+          const oy = e.clientY || rect.top;
+          moveDodgeButtonSafely(ox, oy);
+        } else {
+          resetDodgeButton();
+          dodgeBtn.classList.add('pulse-glow');
+          dodgeBtn.textContent = 'Okay fine, click me! ❤️';
+          dodgeCounter.textContent = 'Tap now to unlock the 6 riddles ✨';
+        }
+      });
+
+      // =========================================================
+      // 5. STAGE 2: 6 FUN & ROMANTIC RIDDLES GATE
+      // =========================================================
+      const RIDDLES = [
+        {
+          question: "I have a heart that never beats, I shine in the night sky, and I make wishes come true when I fall. What am I?",
+          options: ["A Shooting Star", "A Moon", "A Diamond", "A Clock"],
+          correctIndex: 0,
+          hint: "Look up at the night sky and make a wish when it streaks across! ✨"
+        },
+        {
+          question: "I get bigger the more you share me, cost nothing, and look brightest on your face. What am I?",
+          options: ["A Secret", "A Smile", "A Shadow", "A Gift"],
+          correctIndex: 1,
+          hint: "You're probably wearing one right now while reading this 😊"
+        },
+        {
+          question: "I come once every year, bring fireworks and fresh starts, and right now I'm counting down to 2027. What am I?",
+          options: ["A Birthday", "New Year's Eve", "A Holiday", "A Weekend"],
+          correctIndex: 1,
+          hint: "The very night we're celebrating right now! 🎆"
+        },
+        {
+          question: "You can't touch me, you can't see me, yet I'm always here making your days feel warmer. What am I?",
+          options: ["Wind", "Love & Care", "Sleep", "Music"],
+          correctIndex: 1,
+          hint: "It's the warmest feeling someone can give you ❤️"
+        },
+        {
+          question: "The more you give me to someone special, the more you get back. I'm the best thing to start 2027 with. What am I?",
+          options: ["Homework", "Happiness", "Money", "Drama"],
+          correctIndex: 1,
+          hint: "Definitely NOT homework or drama! 😄"
+        },
+        {
+          question: "Last one! Who is the cutest, strongest, and most special girl reading this right now? 😌",
+          options: ["Sofu", "Definitely Sofu", "Still Sofu", "100% Sofu"],
+          allCorrect: true,
+          hint: "There is literally only one right answer here... you! 🥹❤️"
+        }
+      ];
+
+      const quizCard = document.getElementById('quizCard');
+      const riddleBadge = document.getElementById('riddleBadge');
+      const riddleProgress = document.getElementById('riddleProgress');
+      const quizEmoji = document.getElementById('quizEmoji');
+      const quizQuestion = document.getElementById('quizQuestion');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizFeedback = document.getElementById('quizFeedback');
+      const hintBtn = document.getElementById('hintBtn');
+      const hintText = document.getElementById('hintText');
+      const quizNextBtn = document.getElementById('quizNextBtn');
+
+      let currentRiddleIndex = 0;
+      let riddleLocked = false;
+      let wrongAttempts = 0;
+
+      const romanticWrongReactions = [
+        { emoji: '🥰', text: '🥰🥺 Aww, close! Try again, cutie' },
+        { emoji: '😘', text: '😘💖 Almost there, my favorite person!' },
+        { emoji: '💕', text: '💕😊 Not quite, take another sweet guess!' }
+      ];
+
+      const cheeringWrongReactions = [
+        { emoji: '🎉', text: "🎉🙌 You got this, Sofu! Don't give up!" },
+        { emoji: '💪', text: '💪✨ Cheering for you! Try the hint if you want!' },
+        { emoji: '🥳', text: '🥳🔥 Almost got it—I believe in you!' }
+      ];
+
+      function popQuizEmoji(char) {
+        quizEmoji.classList.remove('emoji-bounce');
+        void quizEmoji.offsetWidth;
+        quizEmoji.textContent = char;
+        quizEmoji.classList.add('emoji-bounce');
+      }
+
+      function renderProgressDots() {
+        riddleProgress.innerHTML = '';
+        for (let i = 0; i < RIDDLES.length; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'text-xs transition-all duration-300';
+          if (i < currentRiddleIndex) {
+            dot.textContent = '❤️';
+          } else if (i === currentRiddleIndex) {
+            dot.textContent = '💖';
+            dot.style.transform = 'scale(1.25)';
+          } else {
+            dot.textContent = '🤍';
+            dot.style.opacity = '0.5';
+          }
+          riddleProgress.appendChild(dot);
+        }
+      }
+
+      function renderRiddle() {
+        const riddle = RIDDLES[currentRiddleIndex];
+        riddleLocked = false;
+        wrongAttempts = 0;
+
+        riddleBadge.textContent = `Riddle ${currentRiddleIndex + 1} of ${RIDDLES.length}`;
+        renderProgressDots();
+        quizQuestion.textContent = riddle.question;
+        quizFeedback.textContent = '';
+        hintText.classList.add('hidden');
+        hintText.textContent = riddle.hint || '';
+        hintBtn.classList.remove('hidden');
+        quizNextBtn.classList.add('hidden');
+        quizEmoji.textContent = currentRiddleIndex === RIDDLES.length - 1 ? '😌' : '🔓';
+
+        quizOptions.innerHTML = '';
+        riddle.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option w-full py-3.5 px-5 rounded-2xl text-base font-medium';
+          btn.textContent = optText;
+          btn.addEventListener('click', () => handleRiddleAnswer(idx, btn));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleRiddleAnswer(selectedIndex, btnEl) {
+        if (riddleLocked) return;
+        const riddle = RIDDLES[currentRiddleIndex];
+        const isCorrect = Boolean(riddle.allCorrect || selectedIndex === riddle.correctIndex);
+
+        if (isCorrect) {
+          riddleLocked = true;
+          btnEl.classList.remove('wrong');
+          btnEl.classList.add('correct');
+          Array.from(quizOptions.children).forEach((b) => (b.disabled = true));
+          hintBtn.classList.add('hidden');
+
+          const rect = btnEl.getBoundingClientRect();
+          spawnHearts(16, rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+          if (currentRiddleIndex < RIDDLES.length - 1) {
+            popQuizEmoji('🎉');
+            quizFeedback.textContent = 'Correct! 🎉 Next riddle coming up...';
+            setTimeout(() => {
+              currentRiddleIndex++;
+              renderRiddle();
+            }, 900);
+          } else {
+            popQuizEmoji('🥹');
+            quizFeedback.textContent = 'You got all 6 right, Sofu! ❤️ Unlocking 2027...';
+            quizNextBtn.classList.remove('hidden');
+            setTimeout(() => {
+              goToStage(3);
+            }, 1200);
+          }
+        } else {
+          wrongAttempts++;
+          btnEl.classList.add('wrong');
+          quizCard.classList.remove('quiz-shake');
+          void quizCard.offsetWidth;
+          quizCard.classList.add('quiz-shake');
+
+          if (wrongAttempts === 1) {
+            const reaction = romanticWrongReactions[Math.floor(Math.random() * romanticWrongReactions.length)];
+            popQuizEmoji(reaction.emoji);
+            quizFeedback.textContent = reaction.text;
+          } else {
+            const reaction = cheeringWrongReactions[(wrongAttempts - 2) % cheeringWrongReactions.length];
+            popQuizEmoji(reaction.emoji);
+            quizFeedback.textContent = reaction.text;
+          }
+        }
+      }
+
+      hintBtn.addEventListener('click', () => {
+        hintText.classList.toggle('hidden');
+      });
+
+      quizNextBtn.addEventListener('click', () => {
+        goToStage(3);
+      });
+
+      renderRiddle();
+
+      // =========================================================
+      // 6. STAGE 3: BIG 2027 BURN
+      // =========================================================
+      const big2027 = document.getElementById('big2027');
+      const burnBtn = document.getElementById('burnBtn');
+      let burning = false;
+
+      function triggerBurn() {
+        if (burning) return;
+        burning = true;
+        burnBtn.disabled = true;
+        const rect = big2027.getBoundingClientRect();
+        spawnEmbers(45, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        big2027.classList.add('year-burning');
+        setTimeout(() => {
+          goToStage(4);
+        }, 900);
+      }
+
+      big2027.addEventListener('click', triggerBurn);
+      burnBtn.addEventListener('click', triggerBurn);
+
+      // =========================================================
+      // 7. STAGE 4: FIRECRACKER & SHORT TIMER
+      // =========================================================
+      const firecrackerBtn = document.getElementById('firecrackerBtn');
+      const lightCrackerTextBtn = document.getElementById('lightCrackerTextBtn');
+      const crackerStatus = document.getElementById('crackerStatus');
+      const crackerTimerEl = document.getElementById('crackerTimer');
+      let crackerLit = false;
+      let crackerInterval = null;
+      let crackerSecs = 5;
+
+      function startCrackerTimer() {
+        clearInterval(crackerInterval);
+        crackerSecs = 5;
+        crackerTimerEl.textContent = `00:0${crackerSecs}`;
+        crackerInterval = setInterval(() => {
+          if (crackerLit) {
+            clearInterval(crackerInterval);
+            return;
+          }
+          crackerSecs--;
+          if (crackerSecs <= 0) {
+            crackerTimerEl.textContent = '00:00';
+            clearInterval(crackerInterval);
+          } else {
+            crackerTimerEl.textContent = `00:0${crackerSecs}`;
+          }
+        }, 1000);
+      }
+
+      function igniteCracker() {
+        if (crackerLit) return;
+        crackerLit = true;
+        clearInterval(crackerInterval);
+        lightCrackerTextBtn.disabled = true;
+        firecrackerBtn.classList.add('ignited');
+        crackerStatus.textContent = 'BOOM! Lighting up the sky for Sofu... 🎆';
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => launchFirework(), i * 170);
+        }
+        setTimeout(() => {
+          goToStage(5);
+        }, 950);
+      }
+
+      firecrackerBtn.addEventListener('click', igniteCracker);
+      lightCrackerTextBtn.addEventListener('click', igniteCracker);
+
+      // =========================================================
+      // 8. STAGE 5: SMOOTH SLIDE TO OPEN
+      // =========================================================
+      const sliderTrack = document.getElementById('sliderTrack');
+      const sliderFill = document.getElementById('sliderFill');
+      const sliderLabel = document.getElementById('sliderLabel');
+      const sliderThumb = document.getElementById('sliderThumb');
+      const sliderThumbIcon = document.getElementById('sliderThumbIcon');
+      const sliderFallbackBtn = document.getElementById('sliderFallbackBtn');
+
+      let isDragging = false;
+      let unlocked = false;
+      let lastHeartTime = 0;
+
+      function getMaxSlide() {
+        return Math.max(1, sliderTrack.clientWidth - sliderThumb.offsetWidth - 10);
+      }
+
+      function applySliderProgress(px, emitHeart) {
+        const max = getMaxSlide();
+        const clamped = Math.max(0, Math.min(max, px));
+        const pct = clamped / max;
+
+        sliderThumb.style.transform = `translateX(${clamped}px) scale(${1 + pct * 0.14}) rotate(${pct * 18}deg)`;
+        sliderFill.style.width = `${pct * 100}%`;
+        sliderLabel.style.opacity = `${Math.max(0, 1 - pct * 1.4)}`;
+        sliderThumb.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
+
+        if (emitHeart && Date.now() - lastHeartTime > 90 && pct > 0.08) {
+          lastHeartTime = Date.now();
+          const r = sliderThumb.getBoundingClientRect();
+          spawnHearts(1, r.left + r.width / 2, r.top + r.height / 2);
+        }
+
+        if (pct >= 0.85 && !unlocked) {
+          unlockStage5();
+        }
+      }
+
+      function unlockStage5() {
+        if (unlocked) return;
+        unlocked = true;
+        isDragging = false;
+        sliderThumbIcon.textContent = '💖';
+        sliderThumb.style.transition = 'transform 0.25s ease';
+        sliderFill.style.transition = 'width 0.25s ease';
+        applySliderProgress(getMaxSlide(), false);
+        spawnHearts(22);
+        setTimeout(() => goToStage(6), 350);
+      }
+
+      sliderTrack.addEventListener('pointerdown', (e) => {
+        if (unlocked) return;
+        isDragging = true;
+        sliderThumb.style.transition = 'none';
+        sliderFill.style.transition = 'none';
+        const rect = sliderTrack.getBoundingClientRect();
+        applySliderProgress(e.clientX - rect.left - sliderThumb.offsetWidth / 2, true);
+      });
+
+      sliderTrack.addEventListener('pointermove', (e) => {
+        if (!isDragging || unlocked) return;
+        const rect = sliderTrack.getBoundingClientRect();
+        applySliderProgress(e.clientX - rect.left - sliderThumb.offsetWidth / 2, true);
+      });
+
+      function endSlide() {
+        if (!isDragging || unlocked) return;
+        isDragging = false;
+        sliderThumb.style.transition = 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        sliderFill.style.transition = 'width 0.3s ease';
+        applySliderProgress(0, false);
+        sliderFill.style.width = '0%';
+        sliderLabel.style.opacity = '1';
+      }
+
+      sliderTrack.addEventListener('pointerup', endSlide);
+      sliderTrack.addEventListener('pointercancel', endSlide);
+      window.addEventListener('pointerup', endSlide);
+      sliderFallbackBtn.addEventListener('click', unlockStage5);
+
+      // =========================================================
+      // 9. STAGE 6: MORE FIREWORKS & REPLAY
+      // =========================================================
+      document.getElementById('moreFireworksBtn').addEventListener('click', () => {
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => launchFirework(), i * 200);
+        }
+        spawnHearts(18);
+      });
+
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        // Reset Stage 1
+        dodges = 0;
+        teaseEmoji.textContent = '😊';
+        teaseCaption.textContent = 'Tap the button below to unlock it ✨';
+        dodgeCounter.textContent = 'Ready? 😉';
+        resetDodgeButton();
+        dodgeBtn.classList.remove('pulse-glow');
+        dodgeBtn.textContent = 'Show Me ✨';
+
+        // Reset Stage 2
+        currentRiddleIndex = 0;
+        renderRiddle();
+
+        // Reset Stage 3
+        burning = false;
+        big2027.classList.remove('year-burning');
+        burnBtn.disabled = false;
+
+        // Reset Stage 4
+        crackerLit = false;
+        clearInterval(crackerInterval);
+        crackerStatus.textContent = 'Ready for the New Year burst? ✨';
+        firecrackerBtn.classList.remove('ignited');
+        lightCrackerTextBtn.disabled = false;
+
+        // Reset Stage 5
+        unlocked = false;
+        isDragging = false;
+        sliderThumbIcon.textContent = '❤️';
+        sliderThumb.style.transition = 'none';
+        sliderFill.style.transition = 'none';
+        applySliderProgress(0, false);
+        sliderFill.style.width = '0%';
+        sliderLabel.style.opacity = '1';
+
+        autoFireworks = false;
+        goToStage(1);
+      });
+
+      // Boot animations
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      drawStars();
+      drawFireworks();
+      drawFxParticles();
+    });
+  </script>
+</body>
+</html>
